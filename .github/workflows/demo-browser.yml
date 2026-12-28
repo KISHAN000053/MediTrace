@@ -1,0 +1,31 @@
+name: Fictional demo browser regression
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install test browser driver
+        run: python -m pip install playwright==1.62.0
+      - name: Run fictional local-page tests
+        shell: bash
+        run: |
+          if command -v google-chrome >/dev/null; then
+            export CHROMIUM_BIN="$(command -v google-chrome)"
+          else
+            python -m playwright install --with-deps chromium
+          fi
+          python demo/tests/test_demo.py -v
